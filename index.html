@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SecureX일일 업무보고서 자동 생성기</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <div class="brand-lockup">
+          <div class="brand-stripe" aria-hidden="true"></div>
+          <div>
+            <p id="appEyebrow" class="eyebrow">SECUREX SUPPORT TOOL</p>
+            <h1 id="appTitle">SecureX일일 업무보고서 자동 생성기</h1>
+          </div>
+        </div>
+        <p id="appTagline" class="topbar-copy">메신저 대화와 JIRA 데이터를 종합해 일일 업무보고서를 생성합니다.</p>
+      </header>
+
+      <main class="workspace">
+        <section class="panel panel-summary">
+          <div class="panel-header">
+            <div>
+              <p id="sectionInfo" class="section-label">개요</p>
+              <h2 id="sectionInput">입력 영역</h2>
+            </div>
+            <p id="panelNote" class="panel-note">OpenAI API Key를 저장하면 AI 보고서를 생성할 수 있습니다.</p>
+          </div>
+
+          <div class="api-panel">
+            <div class="api-panel-head">
+              <div>
+                <p id="apiKeyLabel" class="section-label">OpenAI API Key</p>
+                <h3 class="api-panel-title">API 설정</h3>
+              </div>
+              <div id="apiKeyStatus" class="api-status">API Key 미설정</div>
+            </div>
+            <div class="api-panel-body">
+              <input
+                id="apiKeyInput"
+                type="password"
+                class="text-input api-key-input"
+                placeholder="OpenAI API Key를 입력하세요"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <div class="api-actions">
+                <button id="saveApiKeyBtn" class="btn btn-secondary" type="button">API Key 저장</button>
+                <button id="deleteApiKeyBtn" class="btn btn-ghost" type="button">API Key 삭제</button>
+              </div>
+            </div>
+          </div>
+
+          <p id="inputHint" class="input-hint">샘플 데이터를 불러오거나 직접 입력한 뒤 보고서를 생성해 주세요.</p>
+
+          <div class="form-grid">
+            <label class="field" for="reportDate">
+              <span id="dateLabel" class="field-label">작성일</span>
+              <input id="reportDate" type="date" class="text-input" />
+            </label>
+          </div>
+
+          <div class="input-grid">
+            <label class="field" for="messengerInput">
+              <span id="messengerLabel" class="field-label">메신저 대화 내용</span>
+              <textarea
+                id="messengerInput"
+                class="text-area"
+                rows="16"
+                spellcheck="false"
+                placeholder="메신저 대화 내용을 붙여 넣으세요."
+              ></textarea>
+            </label>
+
+            <label class="field" for="jiraInput">
+              <span id="jiraLabel" class="field-label">JIRA 업무 데이터</span>
+              <textarea
+                id="jiraInput"
+                class="text-area"
+                rows="16"
+                spellcheck="false"
+                placeholder="JIRA CSV 데이터를 붙여 넣으세요."
+              ></textarea>
+            </label>
+          </div>
+
+          <div class="button-row">
+            <button id="loadSampleBtn" class="btn btn-secondary" type="button">샘플 데이터 불러오기</button>
+            <button id="localSampleBtn" class="btn btn-primary" type="button">로컬 샘플 보고서 생성</button>
+            <button id="aiGenerateBtn" class="btn btn-primary" type="button">AI 보고서 생성</button>
+            <button id="copyBtn" class="btn btn-secondary" type="button">보고서 복사</button>
+            <button id="downloadBtn" class="btn btn-secondary" type="button">TXT로 다운로드</button>
+            <button id="resetBtn" class="btn btn-ghost" type="button">초기화</button>
+          </div>
+
+          <p id="statusMessage" class="status-message" aria-live="polite"></p>
+        </section>
+
+        <section class="panel panel-output">
+          <div class="panel-header">
+            <div>
+              <p id="outputLabel" class="section-label">출력 영역</p>
+              <h2 id="outputTitle">보고서 출력</h2>
+            </div>
+            <div class="output-meta-stack">
+              <div id="outputMeta" class="output-meta">보고서가 여기에 표시됩니다.</div>
+              <div id="outputMode" class="output-mode">보고서 생성 방식: 대기</div>
+            </div>
+          </div>
+          <p id="apiNotice" class="api-notice">로컬 샘플 보고서는 API Key 없이 실행할 수 있습니다.</p>
+          <p id="apiKeyHint" class="api-key-hint">API Key 원문은 화면에 표시되지 않습니다.</p>
+
+          <div class="report-shell">
+            <div class="report-header">
+              <div>
+                <h2 id="reportTitle" class="report-title">SecureX일일 업무보고서</h2>
+                <div id="reportGeneratedAt" class="report-generated-at">생성 시각: -</div>
+              </div>
+            </div>
+
+            <section class="report-block">
+              <h2 class="report-block-title">업무 현황 요약표</h2>
+              <div id="summaryTableWrap" class="summary-table-wrap">
+                <div class="report-empty">보고서가 생성되면 여기에 요약표가 표시됩니다.</div>
+              </div>
+            </section>
+
+            <section class="report-block">
+              <h2 class="report-block-title">일일 업무보고서 본문</h2>
+              <div id="reportBody" class="report-body">
+                <div class="report-empty">보고서가 생성되면 여기에 본문이 표시됩니다.</div>
+              </div>
+            </section>
+
+            <div class="report-footer">
+              <span id="reportFooter">생성 시각: -</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
